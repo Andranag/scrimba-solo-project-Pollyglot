@@ -17,3 +17,14 @@ The Fullstack Developer Path aims to teach you everything you need to become a J
 - [Become a Scrimba Pro member](https://scrimba.com/pricing)
 
 Happy Coding!
+
+
+<!-- 
+Stretch goals:
+1. Turn app into chat app
+2. Add functionality:
+    ability to correct
+    AI generated images
+3. Handle errors
+4. Deploy (With API key hidden)
+ -->
