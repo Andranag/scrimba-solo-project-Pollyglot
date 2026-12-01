@@ -42,28 +42,67 @@ body {
 
 /* ── Header ─────────────────────────────────────────────────────── */
 .app-header {
-  text-align: center;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 1.1rem;
+  row-gap: 0.2rem;
+  padding: 1.5rem;
+  min-height: 130px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(135deg, #0b1120, #16213a);
+  overflow: hidden;
 }
 
-.mascot {
+/* World map as a background layer behind parrot + text */
+.app-header .bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.6;
+  filter: brightness(1.15) saturate(1.05);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.app-header .mascot {
+  grid-column: 1;
+  grid-row: 1 / span 2; /* span both text rows, vertically centered */
+  position: relative;
+  z-index: 1;
   width: 88px;
   height: 88px;
   object-fit: contain;
-  filter: drop-shadow(0 8px 20px rgba(249, 115, 22, 0.25));
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.5));
 }
 
 .app-header h1 {
-  font-size: 2.4rem;
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  font-size: 2.1rem;
   font-weight: 700;
-  color: var(--primary);
+  color: #fb923c;
   letter-spacing: 0.5px;
-  margin-top: 0.35rem;
+  margin: 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
-.tagline {
-  color: var(--text-muted);
-  font-weight: 500;
-  margin-top: 0.15rem;
+.app-header .tagline {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  z-index: 1;
+  color: #cbd5e1;
+  font-weight: 600;
+  margin: 0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
 /* ── Views ──────────────────────────────────────────────────────── */
