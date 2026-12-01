@@ -48,14 +48,24 @@ function showResult(original, translation) {
   translatedText.textContent = translation;
   inputView.hidden = true;
   resultView.hidden = false;
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Scroll to the result area (not the page top) so the translation is
+  // immediately in view. rAF ensures layout is done before scrolling.
+  requestAnimationFrame(() => {
+    resultView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 }
 
 function showInput() {
   resultView.hidden = true;
   inputView.hidden = false;
+  inputText.value = ''; // empty the box for a fresh start
   hideError();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Defer to rAF so layout settles before scrolling (same as showResult),
+  // and focus with preventScroll so it doesn't cancel the smooth scroll.
+  requestAnimationFrame(() => {
+    inputView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    inputText.focus({ preventScroll: true });
+  });
 }
 
 // ── Translate ───────────────────────────────────────────────────────
