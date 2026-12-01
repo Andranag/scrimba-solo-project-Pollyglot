@@ -19,6 +19,11 @@
   padding: 0;
 }
 
+/* Ensure the `hidden` attribute wins over display:flex/grid rules */
+[hidden] {
+  display: none !important;
+}
+
 body {
   font-family: "Quicksand", "Segoe UI", system-ui, sans-serif;
   background:

@@ -7,6 +7,8 @@ const API_KEY = import.meta.env?.VITE_OPENAI_API_KEY || '';
 const MODEL = 'gpt-4o-mini';
 
 // ── DOM refs ────────────────────────────────────────────────────────
+const appHeader = document.getElementById('app-header');
+const appFooter = document.getElementById('app-footer');
 const inputView = document.getElementById('input-view');
 const resultView = document.getElementById('result-view');
 const inputText = document.getElementById('input-text');
@@ -46,8 +48,12 @@ function setLoading(loading) {
 function showResult(original, translation) {
   originalText.textContent = original;
   translatedText.textContent = translation;
+  // Swap to the "result card": hide everything above the Tip line
+  // (header + input view), show result view + footer.
+  appHeader.hidden = true;
   inputView.hidden = true;
   resultView.hidden = false;
+  appFooter.hidden = false;
   // Scroll to the result area (not the page top) so the translation is
   // immediately in view. rAF ensures layout is done before scrolling.
   requestAnimationFrame(() => {
@@ -56,7 +62,11 @@ function showResult(original, translation) {
 }
 
 function showInput() {
+  // Swap back to the "input card": hide result view + footer,
+  // restore header + input view.
   resultView.hidden = true;
+  appFooter.hidden = true;
+  appHeader.hidden = false;
   inputView.hidden = false;
   inputText.value = ''; // empty the box for a fresh start
   hideError();
