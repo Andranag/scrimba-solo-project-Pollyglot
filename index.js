@@ -6,18 +6,6 @@
 const API_KEY = import.meta.env.VITE_OPENAI_API_KEY;
 const MODEL = 'gpt-4o-mini';
 
-// ── Languages ───────────────────────────────────────────────────────
-// Source language is auto-detected — this list is the TARGET language.
-const LANGUAGES = [
-  'French', 'Spanish', 'Japanese',
-  'English', 'German', 'Italian', 'Portuguese', 'Dutch',
-  'Russian', 'Ukrainian', 'Polish', 'Swedish', 'Norwegian', 'Danish',
-  'Finnish', 'Greek', 'Turkish', 'Czech', 'Romanian', 'Hungarian',
-  'Arabic', 'Hebrew', 'Hindi', 'Bengali', 'Urdu',
-  'Chinese (Simplified)', 'Chinese (Traditional)', 'Korean',
-  'Thai', 'Vietnamese', 'Indonesian', 'Malay', 'Filipino', 'Swahili',
-];
-
 // ── DOM refs ────────────────────────────────────────────────────────
 const inputView = document.getElementById('input-view');
 const resultView = document.getElementById('result-view');
@@ -30,13 +18,7 @@ const startOverBtn = document.getElementById('start-over-btn');
 const errorBox = document.getElementById('error-box');
 
 // ── Init ────────────────────────────────────────────────────────────
-LANGUAGES.forEach((lang) => {
-  const opt = document.createElement('option');
-  opt.value = lang;
-  opt.textContent = lang;
-  targetSelect.appendChild(opt);
-});
-targetSelect.value = 'French';
+// Language options are hardcoded in index.html — nothing to populate.
 
 if (!API_KEY) {
   showError(

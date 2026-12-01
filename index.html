@@ -13,6 +13,7 @@
   <body>
     <main class="app">
       <header class="app-header">
+        <img class="bg" src="assets/worldmap.png" alt="World map background" />
         <img class="mascot" src="assets/parrot.png" alt="PollyGlot parrot mascot" />
         <h1>PollyGlot</h1>
         <p class="tagline">Perfect Translation Every Time</p>
@@ -29,7 +30,42 @@
         ></textarea>
 
         <label class="field-label" for="target-lang">Select language 👇</label>
-        <select id="target-lang" aria-label="Target language"></select>
+        <select id="target-lang" aria-label="Target language">
+          <option value="French" selected>French</option>
+          <option value="Spanish">Spanish</option>
+          <option value="Japanese">Japanese</option>
+          <option value="English">English</option>
+          <option value="German">German</option>
+          <option value="Italian">Italian</option>
+          <option value="Portuguese">Portuguese</option>
+          <option value="Dutch">Dutch</option>
+          <option value="Russian">Russian</option>
+          <option value="Ukrainian">Ukrainian</option>
+          <option value="Polish">Polish</option>
+          <option value="Swedish">Swedish</option>
+          <option value="Norwegian">Norwegian</option>
+          <option value="Danish">Danish</option>
+          <option value="Finnish">Finnish</option>
+          <option value="Greek">Greek</option>
+          <option value="Turkish">Turkish</option>
+          <option value="Czech">Czech</option>
+          <option value="Romanian">Romanian</option>
+          <option value="Hungarian">Hungarian</option>
+          <option value="Arabic">Arabic</option>
+          <option value="Hebrew">Hebrew</option>
+          <option value="Hindi">Hindi</option>
+          <option value="Bengali">Bengali</option>
+          <option value="Urdu">Urdu</option>
+          <option value="Chinese (Simplified)">Chinese (Simplified)</option>
+          <option value="Chinese (Traditional)">Chinese (Traditional)</option>
+          <option value="Korean">Korean</option>
+          <option value="Thai">Thai</option>
+          <option value="Vietnamese">Vietnamese</option>
+          <option value="Indonesian">Indonesian</option>
+          <option value="Malay">Malay</option>
+          <option value="Filipino">Filipino</option>
+          <option value="Swahili">Swahili</option>
+        </select>
 
         <button id="translate-btn" type="button" class="btn-primary">Translate</button>
         <div id="error-box" class="error" role="alert" hidden></div>
