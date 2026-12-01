@@ -3,7 +3,7 @@
 // means your API key is visible to anyone who opens devtools. Fine for
 // learning — NEVER ship this to production. A real app needs a backend
 // proxy that holds the key server-side.
-const API_KEY = import.meta.env.VITE_OPENAI_API_KEY;
+const API_KEY = import.meta.env?.VITE_OPENAI_API_KEY || '';
 const MODEL = 'gpt-4o-mini';
 
 // ── DOM refs ────────────────────────────────────────────────────────
