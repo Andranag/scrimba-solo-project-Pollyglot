@@ -3,53 +3,52 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AI Polyglot — Translate anything</title>
+    <title>PollyGlot — Perfect Translation Every Time</title>
     <link rel="icon" href="assets/parrot.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="index.css" />
   </head>
   <body>
     <main class="app">
       <header class="app-header">
-        <img class="mascot" src="assets/parrot.png" alt="Parrot mascot" />
-        <h1>AI Polyglot</h1>
-        <p class="tagline">Speak every language. One parrot.</p>
+        <img class="mascot" src="assets/parrot.png" alt="PollyGlot parrot mascot" />
+        <h1>PollyGlot</h1>
+        <p class="tagline">Perfect Translation Every Time</p>
       </header>
 
-      <section class="translator" aria-label="Translator">
-        <div class="card">
-          <div class="lang-row">
-            <label class="lang-field">
-              <span class="lang-label">From</span>
-              <select id="source-lang" aria-label="Source language"></select>
-            </label>
-            <button id="swap-btn" class="swap-btn" type="button" aria-label="Swap languages" title="Swap languages">⇄</button>
-            <label class="lang-field">
-              <span class="lang-label">To</span>
-              <select id="target-lang" aria-label="Target language"></select>
-            </label>
-          </div>
+      <!-- ── Screen 1: Input ─────────────────────────────────────── -->
+      <section id="input-view" class="view">
+        <label class="field-label" for="input-text">Text to translate 👇</label>
+        <textarea
+          id="input-text"
+          placeholder="How are you?"
+          rows="4"
+          spellcheck="false"
+        ></textarea>
 
-          <textarea
-            id="input-text"
-            placeholder="Type or paste text to translate…"
-            rows="6"
-            spellcheck="false"
-          ></textarea>
+        <label class="field-label" for="target-lang">Select language 👇</label>
+        <select id="target-lang" aria-label="Target language"></select>
 
-          <div class="actions">
-            <button id="translate-btn" type="button" class="primary">Translate</button>
-            <button id="clear-btn" type="button" class="ghost">Clear</button>
-          </div>
-          <p class="hint">Tip: press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to translate</p>
+        <button id="translate-btn" type="button" class="btn-primary">Translate</button>
+        <div id="error-box" class="error" role="alert" hidden></div>
+        <p class="hint">Tip: press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to translate</p>
+      </section>
+
+      <!-- ── Screen 2: Result ────────────────────────────────────── -->
+      <section id="result-view" class="view" hidden>
+        <div class="result-block">
+          <span class="field-label">Original text 👇</span>
+          <p id="original-text" class="result-text"></p>
         </div>
 
-        <div class="card output-card">
-          <h2>Translation</h2>
-          <div id="output-text" class="output" aria-live="polite">
-            Your translation will appear here…
-          </div>
-          <div id="error-box" class="error" role="alert" hidden></div>
+        <div class="result-block result-block--accent">
+          <span class="field-label">Your translation 👇</span>
+          <p id="translated-text" class="result-text"></p>
         </div>
+
+        <button id="start-over-btn" type="button" class="btn-secondary">Start Over</button>
       </section>
 
       <footer class="app-footer">
