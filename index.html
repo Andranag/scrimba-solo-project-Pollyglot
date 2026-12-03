@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="index.css?v=4" />
+    <link rel="stylesheet" href="index.css?v=5" />
   </head>
   <body>
     <main class="app">
@@ -18,6 +18,12 @@
         <h1>PollyGlot</h1>
         <p class="tagline">Perfect Translation Every Time</p>
       </header>
+
+      <!-- ── Mode toggle (hidden on result screen) ───────────────── -->
+      <div class="mode-toggle" id="mode-toggle" role="tablist" aria-label="Mode">
+        <button class="mode-btn active" id="mode-single" type="button" role="tab" aria-selected="true">Translate</button>
+        <button class="mode-btn" id="mode-chat" type="button" role="tab" aria-selected="false">Chat</button>
+      </div>
 
       <!-- ── Screen 1: Input ─────────────────────────────────────── -->
       <section id="input-view" class="view">
@@ -87,11 +93,39 @@
         <button id="start-over-btn" type="button" class="btn-secondary">Start Over</button>
       </section>
 
+      <!-- ── Screen 3: Conversation ──────────────────────────────── -->
+      <section id="chat-view" class="view chat-view" hidden>
+        <div class="chat-controls">
+          <label class="lang-field chat-lang-field">
+            <span class="lang-label">You</span>
+            <select id="chat-lang-you" aria-label="Your language"></select>
+          </label>
+          <button id="chat-swap" class="chat-swap" type="button" aria-label="Swap languages" title="Swap languages">⇄</button>
+          <label class="lang-field chat-lang-field">
+            <span class="lang-label">Them</span>
+            <select id="chat-lang-them" aria-label="Their language"></select>
+          </label>
+        </div>
+
+        <button id="chat-speaker" class="chat-speaker" type="button" title="Tap to switch who is speaking">You → Them</button>
+
+        <div class="chat-messages" id="chat-messages" aria-live="polite">
+          <p class="chat-empty">No messages yet. Type below to start the conversation.</p>
+        </div>
+
+        <div class="chat-input-bar">
+          <input type="text" id="chat-input" placeholder="Type a message…" autocomplete="off" />
+          <button id="chat-send" type="button" class="btn-primary chat-send">Send</button>
+        </div>
+
+        <button id="chat-clear" type="button" class="chat-clear">Clear chat</button>
+      </section>
+
       <footer class="app-footer" id="app-footer" hidden>
         <p>Powered by OpenAI · Built for learning</p>
       </footer>
     </main>
 
-    <script src="index.js?v=4" type="module"></script>
+    <script src="index.js?v=6" type="module"></script>
   </body>
 </html>
