@@ -6,19 +6,11 @@
 const API_KEY = import.meta.env?.VITE_OPENAI_API_KEY || '';
 const MODEL = 'gpt-4o-mini';
 
-// Chat state — declared before init so updateSpeakerLabel() can read it.
-let speaker = 'you'; // 'you' | 'them' — who the NEXT message is from
-
 // ── DOM refs ────────────────────────────────────────────────────────
 const appHeader = document.getElementById('app-header');
 const appFooter = document.getElementById('app-footer');
-const modeToggle = document.getElementById('mode-toggle');
-const modeSingleBtn = document.getElementById('mode-single');
-const modeChatBtn = document.getElementById('mode-chat');
-
 const inputView = document.getElementById('input-view');
 const resultView = document.getElementById('result-view');
-const chatView = document.getElementById('chat-view');
 
 const inputText = document.getElementById('input-text');
 const targetSelect = document.getElementById('target-lang');
@@ -27,55 +19,35 @@ const translatedText = document.getElementById('translated-text');
 const translateBtn = document.getElementById('translate-btn');
 const startOverBtn = document.getElementById('start-over-btn');
 const errorBox = document.getElementById('error-box');
-
-const chatLangYou = document.getElementById('chat-lang-you');
-const chatLangThem = document.getElementById('chat-lang-them');
-const chatSwapBtn = document.getElementById('chat-swap');
-const chatSpeaker = document.getElementById('chat-speaker');
-const chatMessages = document.getElementById('chat-messages');
-const chatInput = document.getElementById('chat-input');
-const chatSendBtn = document.getElementById('chat-send');
-const chatClearBtn = document.getElementById('chat-clear');
+const fixTextBtn = document.getElementById('fix-text-btn');
+const refineBtn = document.getElementById('refine-btn');
+const resultError = document.getElementById('result-error');
 
 // ── Init ────────────────────────────────────────────────────────────
-// Single-mode language options are hardcoded in index.html.
-// Chat-mode dropdowns are populated from those same options.
-populateChatSelects();
-updateSpeakerLabel();
-
 if (!API_KEY) {
   showError(
     'No API key found. Create a .env file with VITE_OPENAI_API_KEY=your_key and restart the dev server.'
   );
   translateBtn.disabled = true;
-  chatSendBtn.disabled = true;
+  fixTextBtn.disabled = true;
+  refineBtn.disabled = true;
 }
 
 // ── Screen manager ──────────────────────────────────────────────────
-// Three screens: 'input' (single home), 'result' (single result),
-// 'chat' (conversation home). Header/footer/mode-toggle visibility
+// Two screens: 'input' (home) and 'result'. Header/footer visibility
 // is derived from the active screen.
 function showScreen(screen) {
   const isResult = screen === 'result';
   appHeader.hidden = isResult;
-  modeToggle.hidden = isResult;
   appFooter.hidden = !isResult;
   inputView.hidden = screen !== 'input';
   resultView.hidden = screen !== 'result';
-  chatView.hidden = screen !== 'chat';
-}
-
-function setActiveMode(mode) {
-  const isChat = mode === 'chat';
-  modeChatBtn.classList.toggle('active', isChat);
-  modeSingleBtn.classList.toggle('active', !isChat);
-  modeChatBtn.setAttribute('aria-selected', String(isChat));
-  modeSingleBtn.setAttribute('aria-selected', String(!isChat));
 }
 
 function showResult(original, translation) {
   originalText.textContent = original;
   translatedText.textContent = translation;
+  hideResultError();
   showScreen('result');
   requestAnimationFrame(() => {
     resultView.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -85,20 +57,11 @@ function showResult(original, translation) {
 function showInput() {
   inputText.value = '';
   hideError();
-  setActiveMode('single');
+  hideResultError();
   showScreen('input');
   requestAnimationFrame(() => {
     inputView.scrollIntoView({ behavior: 'smooth', block: 'start' });
     inputText.focus({ preventScroll: true });
-  });
-}
-
-function showChat() {
-  setActiveMode('chat');
-  showScreen('chat');
-  requestAnimationFrame(() => {
-    chatView.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    chatInput.focus({ preventScroll: true });
   });
 }
 
@@ -113,22 +76,23 @@ function hideError() {
   errorBox.textContent = '';
 }
 
+function showResultError(message) {
+  resultError.textContent = message;
+  resultError.hidden = false;
+}
+
+function hideResultError() {
+  resultError.hidden = true;
+  resultError.textContent = '';
+}
+
 function setLoading(loading) {
   translateBtn.disabled = loading || !API_KEY;
   translateBtn.textContent = loading ? 'Translating…' : 'Translate';
 }
 
-// ── Shared OpenAI translation ───────────────────────────────────────
-// sourceInstruction tells the model how to detect the source language.
-async function translateText(text, sourceInstruction, targetLang) {
-  const prompt = [
-    `Translate the following text into ${targetLang}.`,
-    sourceInstruction,
-    'Return only the translation — no explanations, no quotes, no notes.',
-    '',
-    text,
-  ].join('\n');
-
+// ── Shared OpenAI call ──────────────────────────────────────────────
+async function callOpenAI(prompt) {
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -148,9 +112,44 @@ async function translateText(text, sourceInstruction, targetLang) {
   }
 
   const data = await res.json();
-  const translation = data.choices?.[0]?.message?.content?.trim();
-  if (!translation) throw new Error('Empty response from the model.');
-  return translation;
+  const text = data.choices?.[0]?.message?.content?.trim();
+  if (!text) throw new Error('Empty response from the model.');
+  return text;
+}
+
+// ── Translation ────────────────────────────────────────────────────
+// sourceInstruction tells the model how to detect the source language.
+async function translateText(text, sourceInstruction, targetLang) {
+  const prompt = [
+    `Translate the following text into ${targetLang}.`,
+    sourceInstruction,
+    'Return only the translation — no explanations, no quotes, no notes.',
+    '',
+    text,
+  ].join('\n');
+  return callOpenAI(prompt);
+}
+
+// ── Correct input text ─────────────────────────────────────────────
+async function correctText(text) {
+  const prompt = [
+    'Correct the grammar, spelling, and punctuation of the following text.',
+    'Return only the corrected text — no explanations, no quotes, no notes.',
+    '',
+    text,
+  ].join('\n');
+  return callOpenAI(prompt);
+}
+
+// ── Refine translation ─────────────────────────────────────────────
+async function refineTranslation(translation, targetLang) {
+  const prompt = [
+    `Improve the naturalness, fluency, and correctness of the following ${targetLang} translation.`,
+    'Return only the improved translation — no explanations, no quotes, no notes.',
+    '',
+    translation,
+  ].join('\n');
+  return callOpenAI(prompt);
 }
 
 // ── Single translate ────────────────────────────────────────────────
@@ -181,113 +180,61 @@ async function translate() {
   }
 }
 
-// ── Chat mode ───────────────────────────────────────────────────────
-function populateChatSelects() {
-  const options = Array.from(targetSelect.options);
-  [chatLangYou, chatLangThem].forEach((sel) => {
-    sel.innerHTML = '';
-    options.forEach((opt) => {
-      const o = document.createElement('option');
-      o.value = opt.value;
-      o.textContent = opt.textContent;
-      sel.appendChild(o);
-    });
-  });
-  chatLangYou.value = 'English';
-  chatLangThem.value = 'French';
-}
+// ── Correct input ──────────────────────────────────────────────────
+async function fixText() {
+  const text = inputText.value.trim();
+  hideError();
 
-function updateSpeakerLabel() {
-  chatSpeaker.textContent = speaker === 'you' ? 'You → Them' : 'Them → You';
-}
+  if (!text) {
+    showError('Please enter some text to correct.');
+    return;
+  }
 
-function appendBubble(side, original) {
-  const empty = chatMessages.querySelector('.chat-empty');
-  if (empty) empty.remove();
-
-  const msg = document.createElement('div');
-  msg.className = `chat-msg chat-msg--${side}`;
-  msg.innerHTML =
-    '<div class="chat-bubble">' +
-    '<p class="chat-original"></p>' +
-    '<p class="chat-translation">…</p>' +
-    '</div>';
-  msg.querySelector('.chat-original').textContent = original;
-  chatMessages.appendChild(msg);
-  chatMessages.scrollTop = chatMessages.scrollHeight;
-  return msg.querySelector('.chat-translation');
-}
-
-async function sendChatMessage() {
-  const text = chatInput.value.trim();
-  if (!text) return;
-  if (!API_KEY) return;
-
-  const fromLang = speaker === 'you' ? chatLangYou.value : chatLangThem.value;
-  const toLang = speaker === 'you' ? chatLangThem.value : chatLangYou.value;
-  const side = speaker;
-
-  const transEl = appendBubble(side, text);
-  chatInput.value = '';
-  chatSendBtn.disabled = true;
+  fixTextBtn.disabled = true;
+  fixTextBtn.textContent = 'Fixing…';
 
   try {
-    const translation = await translateText(
-      text,
-      `The source language is ${fromLang}.`,
-      toLang
-    );
-    transEl.textContent = translation;
+    const corrected = await correctText(text);
+    inputText.value = corrected;
   } catch (err) {
-    transEl.textContent = `⚠️ ${err.message || 'Translation failed.'}`;
+    showError(err.message || 'Could not correct the text.');
   } finally {
-    chatSendBtn.disabled = false;
-    // Auto-flip speaker for natural back-and-forth.
-    speaker = speaker === 'you' ? 'them' : 'you';
-    updateSpeakerLabel();
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-    chatInput.focus({ preventScroll: true });
+    fixTextBtn.disabled = false;
+    fixTextBtn.textContent = 'Fix text';
+  }
+}
+
+// ── Refine translation ─────────────────────────────────────────────
+async function refineTranslationHandler() {
+  const translation = translatedText.textContent.trim();
+  const target = targetSelect.value;
+  hideResultError();
+
+  if (!translation) return;
+
+  refineBtn.disabled = true;
+  refineBtn.textContent = 'Refining…';
+
+  try {
+    const refined = await refineTranslation(translation, target);
+    translatedText.textContent = refined;
+  } catch (err) {
+    showResultError(err.message || 'Could not refine the translation.');
+  } finally {
+    refineBtn.disabled = false;
+    refineBtn.textContent = 'Refine';
   }
 }
 
 // ── Events ──────────────────────────────────────────────────────────
 translateBtn.addEventListener('click', translate);
 startOverBtn.addEventListener('click', showInput);
-
-modeSingleBtn.addEventListener('click', showInput);
-modeChatBtn.addEventListener('click', showChat);
+fixTextBtn.addEventListener('click', fixText);
+refineBtn.addEventListener('click', refineTranslationHandler);
 
 inputText.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
     e.preventDefault();
     translate();
   }
-});
-
-chatSendBtn.addEventListener('click', sendChatMessage);
-chatInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
-    e.preventDefault();
-    sendChatMessage();
-  }
-});
-
-chatSpeaker.addEventListener('click', () => {
-  speaker = speaker === 'you' ? 'them' : 'you';
-  updateSpeakerLabel();
-});
-
-chatSwapBtn.addEventListener('click', () => {
-  const tmp = chatLangYou.value;
-  chatLangYou.value = chatLangThem.value;
-  chatLangThem.value = tmp;
-  updateSpeakerLabel();
-});
-
-chatLangYou.addEventListener('change', updateSpeakerLabel);
-chatLangThem.addEventListener('change', updateSpeakerLabel);
-
-chatClearBtn.addEventListener('click', () => {
-  chatMessages.innerHTML =
-    '<p class="chat-empty">No messages yet. Type below to start the conversation.</p>';
 });
