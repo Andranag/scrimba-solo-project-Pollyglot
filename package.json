@@ -1,6 +1,7 @@
 {
   "name": "Scrim-s05rqc4",
   "description": "https://scrimba.com/intro-to-ai-engineering-c032/~0l",
+  "type": "module",
   "scripts": {
     "start": "vite",
     "dev": "vite",
