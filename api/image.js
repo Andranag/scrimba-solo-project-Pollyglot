@@ -3,15 +3,24 @@
 // exposed to the browser. The frontend POSTs { prompt } and gets { url }.
 
 import { generateImage } from './_lib/openai.js';
+import { rateLimit } from './_lib/ratelimit.js';
+
+const MAX_PROMPT_LENGTH = 2000;
+const RATE_LIMIT = 5; // requests per IP per minute (image gen is expensive)
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  if (!rateLimit(req, res, RATE_LIMIT)) return;
+
   const { prompt } = req.body || {};
   if (!prompt || typeof prompt !== 'string') {
     return res.status(400).json({ error: 'Missing or invalid prompt' });
+  }
+  if (prompt.length > MAX_PROMPT_LENGTH) {
+    return res.status(400).json({ error: 'Prompt is too long.' });
   }
 
   const apiKey = process.env.OPENAI_API_KEY;

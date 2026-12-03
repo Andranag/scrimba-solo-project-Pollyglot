@@ -276,7 +276,7 @@ async function generateImageHandler() {
   imageBlock.hidden = true;
 
   try {
-    const prompt = `Create a clear, simple, colorful illustration that visually represents the meaning of this text: "${translation}". Style: clean educational flashcard illustration, no text.`;
+    const prompt = `Create a clear, simple, colorful illustration that visually represents the meaning of this text: "${translation.slice(0, 800)}". Style: clean educational flashcard illustration, no text.`;
     const url = await generateImage(prompt);
     generatedImage.src = url;
     imageBlock.hidden = false;
